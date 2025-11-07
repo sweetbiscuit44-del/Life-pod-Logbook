@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Life Pod Logbook: Cognitive Archive</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the futuristic glow and scrollbar */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap');
+        
+        :root {
+            --neon-color: #2dd4bf; /* Teal 400 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Darker background */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .neon-shadow-text {
+            text-shadow: 0 0 5px var(--neon-color), 0 0 10px var(--neon-color);
+        }
+
+        .neon-border {
+            border: 1px solid var(--neon-color);
+            box-shadow: 0 0 10px var(--neon-color), inset 0 0 10px var(--neon-color);
+        }
+
+        .entry-card {
+            background-color: #1a202c; /* Dark card background */
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Neon Button Glow */
+        .neon-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px var(--neon-color);
+        }
+        .neon-button:hover {
+            box-shadow: 0 0 15px var(--neon-color), 0 0 20px var(--neon-color);
+            transform: translateY(-2px);
+        }
+
+        /* Custom Scrollbar (futuristic look) */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--neon-color);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #0d9488;
+        }
+
+        /* Pure HTML Heart for Sponsorship */
+        .html-heart {
+            color: #ef4444; /* Red 500 */
+            font-size: 1.5rem;
+            display: inline-block;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 0.8; }
+            to { transform: scale(1.1); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="app" class="w-full max-w-4xl bg-gray-900 text-gray-200 p-6 sm:p-8 rounded-xl neon-border shadow-2xl">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-teal-400 uppercase tracking-widest neon-shadow-text font-['Orbitron']">
+                LIFE POD LOGBOOK
+            </h1>
+            <p class="text-sm sm:text-base text-gray-500 mt-2">COGNITIVE ARCHIVE INITIATED</p>
+        </header>
+
+        <!-- Security & Status Bar -->
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 p-3 bg-gray-800 rounded-lg border-b border-teal-700">
+            <div id="security-status" class="flex items-center text-lg font-semibold mb-3 sm:mb-0">
+                <!-- Status icon will be updated by JS -->
+                <svg id="lock-icon" class="w-6 h-6 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg>
+                <span id="lock-text" class="text-red-500">Archive Locked</span>
+            </div>
+            <div class="flex space-x-3 w-full sm:w-auto">
+                <button id="lock-button" onclick="handleLockAction()" class="flex-1 py-2 px-4 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-500 neon-button">
+                    Unlock Archive
+                </button>
+                <button onclick="confirmBluetoothShare()" class="flex-1 py-2 px-4 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-500 neon-button">
+                    Data Transfer (Bluetooth)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Unlocked Content (Visible only when unlocked) -->
+        <div id="unlocked-content" class="hidden">
+             <!-- New Entry Input Section -->
+            <section class="mb-8 p-4 bg-gray-800 rounded-lg shadow-inner shadow-teal-500/20">
+                <h2 class="text-xl font-semibold text-teal-400 mb-4">New Data Stream</h2>
+                <textarea id="log-content-input" class="w-full h-32 p-3 bg-gray-700 rounded-lg border border-teal-600 focus:ring-2 focus:ring-teal-400 focus:border-teal-400 outline-none text-white resize-none" placeholder="Input today's observation data..."></textarea>
+                <button onclick="addEntry()" class="w-full mt-3 py-2 px-4 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-500 neon-button">
+                    Archive Log
+                </button>
+            </section>
+
+            <!-- Archive Display & Controls -->
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-teal-700">
+                <h2 class="text-xl font-semibold text-teal-400">Archived Entries (<span id="entry-count">0</span>)</h2>
+                <button onclick="confirmReset()" class="py-1 px-3 text-xs bg-red-600 text-white rounded-full hover:bg-red-500 neon-button">
+                    Decommission Archive (Reset Cache)
+                </button>
+            </div>
+
+            <!-- Log Entries Container -->
+            <div id="log-entries" class="space-y-4 max-h-96 overflow-y-auto custom-scrollbar p-1">
+                <!-- Entries will be loaded here -->
+                <p id="no-entries-message" class="text-gray-500 italic text-center py-8">Awaiting first data input...</p>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal (Hidden by default) -->
+        <div id="reset-modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+            <div class="bg-gray-900 p-6 rounded-xl neon-border w-11/12 max-w-sm">
+                <h3 class="text-xl text-red-400 mb-4 font-bold">WARNING: SYSTEM DECOMMISSION</h3>
+                <p class="text-gray-300 mb-6">This action will permanently delete ALL archived entries. Are you sure you want to proceed with the data wipe?</p>
+                <div class="flex justify-end space-x-4">
+                    <button onclick="closeModal('reset-modal')" class="py-2 px-4 bg-gray-700 text-white rounded-lg hover:bg-gray-600">Cancel</button>
+                    <button onclick="resetCache()" class="py-2 px-4 bg-red-600 text-white font-bold rounded-lg hover:bg-red-500 neon-button">Confirm Data Wipe</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Transfer Modal (Hidden by default) -->
+        <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+            <div class="bg-gray-900 p-6 rounded-xl neon-border w-11/12 max-w-2xl">
+                <h3 class="text-xl text-purple-400 mb-4 font-bold">DATA TRANSFER PROTOCOL ACTIVE</h3>
+                <p class="text-gray-300 mb-4">Transfer packet generated. Copy the JSON string below for secure Bluetooth transmission.</p>
+                <textarea id="data-packet" readonly class="w-full h-40 p-3 bg-gray-700 rounded-lg border border-purple-600 text-white resize-none font-mono text-sm"></textarea>
+                <div class="flex justify-end space-x-4 mt-4">
+                    <button onclick="copyDataPacket()" class="py-2 px-4 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-500 neon-button">
+                        Copy Data Packet
+                    </button>
+                    <button onclick="closeModal('share-modal')" class="py-2 px-4 bg-gray-700 text-white rounded-lg hover:bg-gray-600">
+                        Close
+                    </button>
+                </div>
+                <p id="copy-feedback" class="text-xs text-green-400 mt-2 hidden">Data Packet Copied!</p>
+            </div>
+        </div>
+
+
+        <!-- Footer / Sponsorship -->
+        <footer class="mt-10 pt-6 border-t border-teal-700 text-center text-gray-400 text-sm">
+            <p class="mb-2">
+                Thank you for supporting Seeetbiscuit 44
+                <a class="html-heart">&hearts;</a>
+            </p>
+            <p>
+                Donation Channel:
+                <a href="https://www.paypal.com/paypalme/sweetbiscuit44" target="_blank" class="text-teal-400 hover:text-teal-300 underline transition duration-200">
+                    PayPal/sweetbiscuit44
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'aetherLogEntries';
+        const PIN_KEY = 'lifePodPin';
+        const logEntriesContainer = document.getElementById('log-entries');
+        const contentInput = document.getElementById('log-content-input');
+        const entryCount = document.getElementById('entry-count');
+        const lockButton = document.getElementById('lock-button');
+        const lockIcon = document.getElementById('lock-icon');
+        const lockText = document.getElementById('lock-text');
+        const unlockedContent = document.getElementById('unlocked-content');
+        
+        let currentPin = localStorage.getItem(PIN_KEY);
+        let isLocked = currentPin !== null; // Start locked if a PIN exists
+
+        // --- Utility Functions ---
+
+        // Helper function to escape HTML special characters
+        function escapeHTML(str) {
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#039;');
+        }
+
+        // Toggles the visibility of any modal
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.toggle('hidden', !show);
+            }
+        }
+        function closeModal(id) { toggleModal(id, false); }
+
+
+        // --- Security & Lock Management ---
+
+        function updateLockUI() {
+            if (isLocked) {
+                unlockedContent.classList.add('hidden');
+                lockButton.textContent = currentPin ? 'Unlock Archive' : 'Setup PIN';
+                lockIcon.innerHTML = '<path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>';
+                lockIcon.classList.replace('text-green-500', 'text-red-500');
+                lockText.textContent = 'Archive Locked';
+                lockText.classList.replace('text-green-500', 'text-red-500');
+            } else {
+                unlockedContent.classList.remove('hidden');
+                lockButton.textContent = 'Lock Archive';
+                lockIcon.innerHTML = '<path d="M10 2a5 5 0 00-5 5v2H4a2 2 0 00-2 2v5a2 2 0 002 2h12a2 2 0 002-2v-5a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-1 9V7a1 1 0 00-2 0v4h2z" clip-rule="evenodd" fill-rule="evenodd"></path>';
+                lockIcon.classList.replace('text-red-500', 'text-green-500');
+                lockText.textContent = 'Archive Unlocked';
+                lockText.classList.replace('text-red-500', 'text-green-500');
+                renderEntries(); // Re-render content upon unlocking
+            }
+        }
+
+        function handleLockAction() {
+            if (!currentPin) {
+                setupPin();
+            } else if (isLocked) {
+                unlockArchive();
+            } else {
+                lockArchive();
+            }
+        }
+
+        function setupPin() {
+            const newPin = prompt("Enter a 4-digit PIN to secure your Life Pod Logbook:");
+            if (newPin && newPin.length >= 4) {
+                currentPin = newPin;
+                localStorage.setItem(PIN_KEY, currentPin);
+                alert('PIN set successfully! Archive is now locked.');
+                lockArchive();
+            } else if (newPin !== null) {
+                alert('PIN must be at least 4 characters. Please try again.');
+            }
+        }
+
+        function unlockArchive() {
+            const enteredPin = prompt("Enter your PIN to unlock the archive:");
+            if (enteredPin === currentPin) {
+                isLocked = false;
+                updateLockUI();
+            } else {
+                alert('Access Denied: Incorrect PIN.');
+            }
+        }
+
+        function lockArchive() {
+            isLocked = true;
+            updateLockUI();
+        }
+
+
+        // --- Data Management Functions ---
+
+        // Loads entries from localStorage
+        function loadEntries() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                console.error("Error loading entries from local storage:", e);
+                return [];
+            }
+        }
+
+        // Saves entries to localStorage
+        function saveEntries(entries) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (e) {
+                console.error("Error saving entries to local storage:", e);
+            }
+        }
+
+        // Renders all entries to the UI
+        function renderEntries() {
+            if (isLocked) return; // Do not render if locked
+
+            const entries = loadEntries().reverse(); // Show newest first
+            logEntriesContainer.innerHTML = '';
+            
+            if (entries.length === 0) {
+                logEntriesContainer.innerHTML = '<p id="no-entries-message" class="text-gray-500 italic text-center py-8">Awaiting first data input...</p>';
+                entryCount.textContent = 0;
+                return;
+            }
+
+            entries.forEach((entry, index) => {
+                const date = new Date(entry.timestamp).toLocaleString();
+                // We use entries.length - 1 - index to map the reversed index back to the original index for deletion
+                const originalIndex = entries.length - 1 - index; 
+                const safeContent = escapeHTML(entry.content);
+
+                const entryHtml = `
+                    <div class="entry-card p-4 rounded-xl shadow-lg border border-teal-800 hover:border-teal-500 hover:shadow-teal-500/30">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs text-teal-400 font-mono tracking-wider">${date}</span>
+                            <button onclick="deleteEntry(${originalIndex})" class="text-red-500 hover:text-red-400 text-lg leading-none transition duration-150" title="Delete Log">&#x2715;</button>
+                        </div>
+                        <p class="text-gray-300 whitespace-pre-wrap">${safeContent}</p>
+                    </div>
+                `;
+                logEntriesContainer.innerHTML += entryHtml;
+            });
+
+            entryCount.textContent = entries.length;
+        }
+
+        // Adds a new entry
+        function addEntry() {
+            if (isLocked) return;
+
+            const content = contentInput.value.trim();
+            if (content === '') {
+                contentInput.focus();
+                return;
+            }
+
+            const entries = loadEntries();
+            entries.push({
+                timestamp: Date.now(),
+                content: content
+            });
+            saveEntries(entries);
+            contentInput.value = '';
+            renderEntries();
+            // Scroll to the top to see the new entry
+            logEntriesContainer.scrollTop = 0;
+        }
+
+        // Deletes a specific entry by its original (non-reversed) index
+        function deleteEntry(originalIndex) {
+             if (isLocked) return;
+             const entries = loadEntries();
+             if (originalIndex >= 0 && originalIndex < entries.length) {
+                 entries.splice(originalIndex, 1);
+                 saveEntries(entries);
+                 renderEntries();
+             }
+        }
+
+
+        // --- Cache Reset / Decommission Functions ---
+
+        // Shows the reset confirmation modal
+        function confirmReset() {
+            if (isLocked) return;
+            toggleModal('reset-modal', true);
+        }
+
+        // Resets the cache (Decommission Archive)
+        function resetCache() {
+            localStorage.removeItem(STORAGE_KEY);
+            // Also reset the PIN for full wipe
+            localStorage.removeItem(PIN_KEY);
+            currentPin = null;
+            isLocked = true;
+            closeModal('reset-modal');
+            updateLockUI();
+            alert("SYSTEM DECOMMISSION COMPLETE. Archive and PIN data wiped.");
+        }
+
+
+        // --- Bluetooth Share (Mock) Functions ---
+
+        // Shows the data transfer modal
+        function confirmBluetoothShare() {
+            const entries = loadEntries();
+            const dataPacket = JSON.stringify(entries, null, 2);
+            document.getElementById('data-packet').value = dataPacket;
+            document.getElementById('copy-feedback').classList.add('hidden');
+            toggleModal('share-modal', true);
+        }
+
+        // Copies the data packet to clipboard
+        function copyDataPacket() {
+             const dataPacketElement = document.getElementById('data-packet');
+             dataPacketElement.select();
+             document.execCommand('copy');
+             
+             // Show feedback
+             const feedback = document.getElementById('copy-feedback');
+             feedback.classList.remove('hidden');
+             setTimeout(() => feedback.classList.add('hidden'), 3000);
+        }
+
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', updateLockUI);
+    </script>
+</body>
+</html>
